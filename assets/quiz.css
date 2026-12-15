@@ -1,0 +1,29 @@
+/* Questionnaires : téléphone, iPad (portrait et paysage) */
+html{-webkit-text-size-adjust:100%}
+button,a,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.top{position:sticky;top:env(safe-area-inset-top,0);z-index:5;background:var(--bg);padding:8px 0;margin-top:-8px}
+.opt:active{transform:scale(.995)}
+@media (min-width:700px){
+  .wrap{max-width:820px;padding-left:28px;padding-right:28px}
+  body{font-size:18px}
+  .q{font-size:1.3rem}
+  .opt{padding:15px 18px;font-size:1.1rem;min-height:62px}
+  .opt b{width:40px;height:40px}
+  .btn,.flag{padding:15px 20px}
+  .grid button,.dots button{width:44px;height:44px;font-size:.92rem}
+  .passage{font-size:1.06rem;line-height:1.7}
+  .mode{padding:20px 22px}
+}
+/* iPad en paysage : texte de lecture à gauche, question à droite ; grille de navigation en colonne */
+@media (min-width:1000px) and (orientation:landscape){
+  .wrap{max-width:1180px}
+  .panel:has(> .passage){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}
+  .panel:has(> .passage) > *{grid-column:2}
+  .panel:has(> .passage) > .passage{grid-column:1;grid-row:1 / span 40;position:sticky;top:84px;max-height:calc(100vh - 110px);overflow:auto;margin:0}
+  #app:has(> .panel .grid){display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:22px;align-items:start}
+  #app:has(> .panel .grid) > *{grid-column:1/-1}
+  #app:has(> .panel .grid) > .panel:not(:has(.grid)){grid-column:1;grid-row:4;margin-top:0}
+  #app:has(> .panel .grid) > .panel:has(.grid){grid-column:2;grid-row:4;margin-top:0;position:sticky;top:84px}
+  #app:has(> .panel .grid) .grid button{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){.opt:active{transform:none}}

@@ -1,0 +1,21 @@
+/* Pages d'accueil et statistiques : téléphone, iPad (portrait et paysage) */
+html{-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+a,button,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a.card{min-height:76px}
+.who button,a.back{min-height:44px;display:inline-flex;align-items:center}
+@media (hover:none){a.card:hover{border-color:var(--line)}a.card:active{border-color:var(--sun);transform:scale(.99)}}
+@media (min-width:760px){
+  main{max-width:1040px;padding:44px 32px 64px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-content:start}
+  main>*{grid-column:1/-1}
+  main>a.card,main>div.card{grid-column:auto}
+  #content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
+  #content>*{grid-column:1/-1}
+  #content>a.card{grid-column:auto}
+  #content>a.card[href="statistiques.html"]{grid-column:1/-1}
+  form.login{width:100%;max-width:520px;justify-self:center}
+  h1{font-size:2.8rem}
+  a.card{min-height:96px;padding:20px 22px}
+  .card b{font-size:1.3rem}
+  #out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
+}

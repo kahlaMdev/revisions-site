@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Révisions</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#1D2B5C,#E6ECFF);--soft:light-dark(#4A5785,#A9B4D8);--bg:light-dark(#EEF3FF,#121933);--paper:light-dark(#fff,#1C2547);--line:light-dark(#CDD7F2,#33406E);--sun:#FFC845}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,-apple-system,sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 16px 48px}
+h1{font:600 2.2rem/1.1 Fredoka,Nunito,sans-serif;margin:0 0 8px}
+p{color:var(--soft);margin:0 0 20px}
+a.card,div.card{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin:10px 0;color:inherit;text-decoration:none}
+a.card:hover,a.card:focus-visible{border-color:var(--sun);outline:none}
+.card b{display:block;font:600 1.2rem Fredoka,Nunito,sans-serif}
+.card span{color:var(--soft);font-size:.95rem}
+.card em{font-style:normal;font-weight:700;white-space:nowrap}
+div.card{opacity:.6}
+a.back{display:inline-block;margin:0 0 14px;color:var(--soft);font-weight:700;text-decoration:none}
+h2{font:600 1.2rem Fredoka,Nunito,sans-serif;margin:22px 0 4px}
+form.login{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:20px;margin:8px 0 0}
+form.login label{display:block;font-weight:700;margin-top:6px}
+form.login input{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:16px;margin:4px 0 6px}
+form.login button,.btn{width:100%;border:none;border-radius:14px;padding:13px;font:inherit;font-weight:700;background:var(--ink);color:var(--paper);cursor:pointer;margin-top:6px}
+#err{min-height:1.4em;margin:6px 0 0;color:#c8364b;font-weight:700}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px}
+.who b{font-weight:700}.who button{background:none;border:none;color:var(--soft);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+<!--rev-mobile-->
+<meta name="theme-color" content="#1D2B5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Révisions">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/log.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Révisions</h1>
+<p>Préparations et révisions, classées par niveau et par matière.</p>
+
+<form class="login" id="login" hidden autocomplete="on">
+  <h2 style="margin-top:0">🔒 Connexion</h2>
+  <p style="margin:0 0 6px">Connecte-toi une fois : tu auras accès à tous les questionnaires sur cet appareil.</p>
+  <label for="user">Nom d'utilisateur</label>
+  <input id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+  <label for="pw">Mot de passe</label>
+  <input id="pw" name="password" type="password" autocomplete="current-password" required>
+  <p id="err" role="alert"></p>
+  <button id="go" type="submit">Se connecter</button>
+</form>
+
+<div id="content" hidden>
+  <div class="who"><span>✓ Connecté</span><button id="logout" type="button">Se déconnecter</button></div>
+  <a class="card" href="primaire-5/index.html"><div><b>Primaire – 5e année</b><span>3 séries de questions</span></div><em>Ouvrir ›</em></a>
+  <a class="card" href="primaire-6/index.html"><div><b>Primaire – 6e année</b><span>Révision complète et banque de 500 questions</span></div><em>Ouvrir ›</em></a>
+  <a class="card" href="secondaire-1/index.html"><div><b>Secondaire 1</b><span>Anglais · d'autres matières à venir</span></div><em>Ouvrir ›</em></a>
+  <a class="card" href="statistiques.html" style="margin-top:22px"><div><b>📊 Mes statistiques</b><span>Scores, historique et erreurs à revoir</span></div><em>Voir ›</em></a>
+</div>
+<p id="wait">Chargement…</p>
+</main>
+<script>
+{
+const SK = "rev-auth", AUTH = "auth/users.json";
+const $ = s => document.querySelector(s);
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u => { let s = ""; for(const b of new Uint8Array(u)) s += String.fromCharCode(b); return btoa(s); };
+const hex = u => Array.from(u, b => b.toString(16).padStart(2, "0")).join("");
+const MSG = {
+  badpw:"Nom d'utilisateur ou mot de passe incorrect.",
+  changed:"Ton accès a changé. Reconnecte-toi.",
+  net:"Impossible de vérifier l'accès. Vérifie la connexion Internet.",
+  nocrypto:"Ce navigateur ne peut pas ouvrir ce contenu. Essaie Safari ou Chrome.",
+  file:"Ouvre le site par son adresse web (ou un serveur local), pas en double-cliquant sur le fichier."
+};
+const params = new URLSearchParams(location.search);
+function nextUrl(){
+  const n = params.get("next"); if(!n) return null;
+  try{ const u = new URL(n, location.href); return u.origin === location.origin ? u.href : null; }catch(e){ return null; }
+}
+async function getUsers(){
+  if(location.protocol === "file:") throw new Error("file");
+  const r = await fetch(AUTH + "?t=" + Date.now(), {cache:"no-store"});
+  if(!r.ok) throw new Error("net"); return r.json();
+}
+async function pbkdf2(text, salt, iter){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(text), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2", salt:b64d(salt), iterations:iter, hash:"SHA-256"}, base, 256));
+}
+async function check(U, id, ku){
+  const e = U.users[id]; if(!e) throw new Error("changed");
+  const k = await crypto.subtle.importKey("raw", ku, "AES-GCM", false, ["decrypt"]);
+  try{ await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(e.i)}, k, b64d(e.w)); }catch(_){ throw new Error("changed"); }
+}
+function granted(name){
+  const n = nextUrl(); if(n){ location.replace(n); return; }
+  $("#wait").hidden = true; $("#login").hidden = true; $("#content").hidden = false;
+}
+function showLogin(msg){ $("#wait").hidden = true; $("#content").hidden = true; $("#login").hidden = false; $("#err").textContent = msg ? (MSG[msg] || "") : ""; }
+$("#login").onsubmit = async ev => {
+  ev.preventDefault();
+  const name = $("#user").value.trim().toLowerCase(), pw = $("#pw").value;
+  // Frein contre les essais répétés sur cet appareil : 7 échecs en une minute bloquent le formulaire 5 minutes.
+  const LK = "rev-essais", now = Date.now();
+  let T = {}; try{ T = JSON.parse(localStorage.getItem(LK) || "{}"); }catch(_){}
+  if((T.lock || 0) > now){ const m = Math.ceil((T.lock - now) / 60000); $("#err").textContent = `Trop d'essais ratés : réessaie dans ${m} minute${m > 1 ? "s" : ""}.`; return; }
+  const fail = () => { T.t = (T.t || []).filter(x => now - x < 60000).concat(now); if(T.t.length >= 7){ T.lock = now + 300000; T.t = []; } try{ localStorage.setItem(LK, JSON.stringify(T)); }catch(_){} };
+  $("#go").disabled = true; $("#err").textContent = "Vérification…";
+  try{
+    if(!(window.crypto && crypto.subtle)) throw new Error("nocrypto");
+    const U = await getUsers();
+    // Le compte est retrouvé par un identifiant calculé à partir du nom : les noms ne sont jamais publiés.
+    const id = hex((await pbkdf2(name, U.nid.s, U.nid.iter)).slice(0, 16));
+    const e = U.users[id];
+    // Même calcul, que le compte existe ou non : le temps de réponse ne révèle rien.
+    const ku = await pbkdf2(name + "\n" + pw, e ? e.s : U.nid.s, U.iter);
+    if(!e) throw new Error("badpw");
+    try{ await check(U, id, ku); }catch(_){ throw new Error("badpw"); }
+    try{ localStorage.setItem(SK, JSON.stringify({u:name, id, k:b64e(ku)})); localStorage.removeItem("rev-logcfg"); }catch(_){}
+    $("#pw").value = "";
+    if(window.revLog) revLog("connexion", {appareil:navigator.userAgent.includes("iPad") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "iPad" : /iPhone/.test(navigator.userAgent) ? "iPhone" : /Mac/.test(navigator.platform) ? "Mac" : "autre"});
+    granted(name);
+  }catch(x){
+    if(!x || x.message === "badpw" || !MSG[x.message]) fail();
+    $("#err").textContent = (T.lock || 0) > now ? "Trop d'essais ratés : formulaire bloqué pendant 5 minutes." : (MSG[x && x.message] || MSG.badpw);
+  }
+  $("#go").disabled = false;
+};
+$("#logout").onclick = () => { if(window.revLog) revLog("deconnexion", {}); setTimeout(() => { try{ localStorage.removeItem(SK); localStorage.removeItem("rev-logcfg"); }catch(_){} history.replaceState(null, "", location.pathname); showLogin(); }, 300); };
+(async () => {
+  let saved = null; try{ saved = JSON.parse(localStorage.getItem(SK) || "null"); }catch(_){}
+  if(!saved) return showLogin(params.get("msg"));
+  if(!saved.id){ try{ localStorage.removeItem(SK); }catch(_){} return showLogin("changed"); }
+  try{ const U = await getUsers(); await check(U, saved.id, b64d(saved.k)); granted(saved.u); }
+  catch(x){
+    const m = x && x.message;
+    if(m === "changed"){ try{ localStorage.removeItem(SK); }catch(_){} }
+    showLogin(m);
+  }
+})();
+}
+</script>
+</body>
+</html>
