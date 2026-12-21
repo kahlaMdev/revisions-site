@@ -150,9 +150,11 @@ const aes = raw => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decry
 async function openWith(saved, U){
   const e = U.users[saved.id];
   if(!e) throw new Error("revoked");
+  // Page parent : on déchiffre la clé parent de l'entrée ; un compte élève n'a que des octets aléatoires à cet endroit.
+  const P = !!ENC.p;
   let k;
-  try{ k = new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(e.i)}, await aes(b64d(saved.k)), b64d(e.w))); }
-  catch(_){ throw new Error("badpw"); }
+  try{ k = new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(P ? e.pi : e.i)}, await aes(b64d(saved.k)), b64d(P ? e.pw : e.w))); }
+  catch(_){ throw new Error(P ? "parent" : "badpw"); }
   if(U.v !== ENC.v) throw new Error("version");
   return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(ENC.i)}, await aes(k), b64d(ENC.c)));
 }
@@ -165,13 +167,16 @@ function scope(name){
   S.setItem = function(key, v){ return st.call(this, k(this, key), v); };
   S.removeItem = function(key){ return rm.call(this, k(this, key)); };
 }
-// Raccourcis clavier (iPad avec clavier, ordinateur) : 1-4 ou A-D pour répondre, Entrée ou → pour continuer, ← pour revenir.
+// Raccourcis clavier (iPad avec clavier, ordinateur) : 1-4 ou A-D pour choisir, Entrée pour valider puis continuer, → pour passer, ← pour revenir.
 function keys(){
   document.addEventListener("keydown", e => {
     if(e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target; if(t && t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
     const k = e.key.toLowerCase(), map = {"1":0,"2":1,"3":2,"4":3,a:0,b:1,c:2,d:3};
     if(k in map){ const o = document.querySelectorAll(".opt")[map[k]]; if(o && !o.disabled){ o.click(); e.preventDefault(); } return; }
+    if(k === "enter" && !(t && t.closest && t.closest("button, a"))){
+      const v = document.querySelector("#validate:not([disabled])"); if(v){ v.click(); e.preventDefault(); return; }
+    }
     if((k === "enter" && !(t && t.closest && t.closest("button, a"))) || k === "arrowright"){
       const n = document.querySelector("#next:not(.hidden):not([disabled]), #nx, #seecorr"); if(n){ n.click(); e.preventDefault(); } return;
     }
@@ -181,6 +186,7 @@ function keys(){
 function run(code, name){ scope(name); keys(); $g("#app").innerHTML = ""; (0, eval)(code); }
 const MSG = {
   badpw:"Nom d'utilisateur ou mot de passe incorrect.",
+  parent:"Cette page est réservée au parent.",
   revoked:"Cet accès a été retiré. Demande à ton parent.",
   changed:"Ton accès a changé. Reconnecte-toi.",
   version:"Le site est en cours de mise à jour. Réessaie dans quelques minutes.",

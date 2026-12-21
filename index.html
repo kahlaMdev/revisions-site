@@ -101,6 +101,12 @@ async function check(U, id, ku){
   const k = await crypto.subtle.importKey("raw", ku, "AES-GCM", false, ["decrypt"]);
   try{ await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(e.i)}, k, b64d(e.w)); }catch(_){ throw new Error("changed"); }
 }
+// Le compte peut-il ouvrir la clé parent ? (sert seulement à afficher les cartes « parent » ;
+// la vraie protection est le chiffrement des pages parent.)
+async function parentOf(U, id, ku){
+  const e = U.users[id]; if(!e || !e.pi) return false;
+  try{ const k = await crypto.subtle.importKey("raw", ku, "AES-GCM", false, ["decrypt"]); await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(e.pi)}, k, b64d(e.pw)); return true; }catch(_){ return false; }
+}
 function granted(name){
   const n = nextUrl(); if(n){ location.replace(n); return; }
   $("#wait").hidden = true; $("#login").hidden = true; $("#content").hidden = false;
@@ -125,7 +131,8 @@ $("#login").onsubmit = async ev => {
     const ku = await pbkdf2(name + "\n" + pw, e ? e.s : U.nid.s, U.iter);
     if(!e) throw new Error("badpw");
     try{ await check(U, id, ku); }catch(_){ throw new Error("badpw"); }
-    try{ localStorage.setItem(SK, JSON.stringify({u:name, id, k:b64e(ku)})); localStorage.removeItem("rev-logcfg"); }catch(_){}
+    const p = await parentOf(U, id, ku);
+    try{ localStorage.setItem(SK, JSON.stringify({u:name, id, k:b64e(ku), ...(p ? {p:1} : {})})); localStorage.removeItem("rev-logcfg"); }catch(_){}
     $("#pw").value = "";
     if(window.revLog) revLog("connexion", {appareil:navigator.userAgent.includes("iPad") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "iPad" : /iPhone/.test(navigator.userAgent) ? "iPhone" : /Mac/.test(navigator.platform) ? "Mac" : "autre"});
     granted(name);
@@ -140,7 +147,12 @@ $("#logout").onclick = () => { if(window.revLog) revLog("deconnexion", {}); setT
   let saved = null; try{ saved = JSON.parse(localStorage.getItem(SK) || "null"); }catch(_){}
   if(!saved) return showLogin(params.get("msg"));
   if(!saved.id){ try{ localStorage.removeItem(SK); }catch(_){} return showLogin("changed"); }
-  try{ const U = await getUsers(); await check(U, saved.id, b64d(saved.k)); granted(saved.u); }
+  try{
+    const U = await getUsers(); await check(U, saved.id, b64d(saved.k));
+    const p = await parentOf(U, saved.id, b64d(saved.k));
+    if(!!saved.p !== p){ try{ localStorage.setItem(SK, JSON.stringify({...saved, p: p ? 1 : undefined})); }catch(_){} }
+    granted(saved.u);
+  }
   catch(x){
     const m = x && x.message;
     if(m === "changed"){ try{ localStorage.removeItem(SK); }catch(_){} }

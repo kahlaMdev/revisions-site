@@ -23,6 +23,7 @@ a.card:hover,a.card:focus-visible{border-color:var(--sun);outline:none}
 div.card{opacity:.6}
 a.back{display:inline-block;margin:0 0 14px;color:var(--soft);font-weight:700;text-decoration:none}
 h2{font:600 1.2rem Fredoka,Nunito,sans-serif;margin:22px 0 4px}
+[data-parent]{display:none!important}.is-parent a.card[data-parent]{display:flex!important}.is-parent h2[data-parent]{display:block!important}
 </style>
 <!--rev-mobile-->
 <meta name="theme-color" content="#1D2B5C">
@@ -34,6 +35,7 @@ h2{font:600 1.2rem Fredoka,Nunito,sans-serif;margin:22px 0 4px}
 <link rel="apple-touch-icon" href="../../assets/icon-180.png">
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/log.js" defer></script>
+<script>try{if((JSON.parse(localStorage.getItem("rev-auth")||"null")||{}).p)document.documentElement.classList.add("is-parent")}catch(e){}</script>
 </head>
 <body>
 <script>try{if(!localStorage.getItem("rev-auth"))location.replace("../../index.html?next="+encodeURIComponent(location.href))}catch(e){}</script>
@@ -41,7 +43,11 @@ h2{font:600 1.2rem Fredoka,Nunito,sans-serif;margin:22px 0 4px}
 <a class="back" href="../index.html">‹ Secondaire 1</a>
 <h1>Univers social – Secondaire 1</h1>
 <p>Histoire et géographie. Choisis un questionnaire.</p>
-<a class="card" href="democratie-athenes.html"><div><b>Dossier 3 : la démocratie à Athènes</b><span>Histoire et éducation à la citoyenneté · 84 questions, avec un résumé à la fin</span></div><em>Ouvrir ›</em></a>
+<a class="card" href="democratie-athenes.html"><div><b>Dossier 3 : la démocratie à Athènes</b><span>Histoire et éducation à la citoyenneté · 119 questions, avec un résumé à la fin</span></div><em>Ouvrir ›</em></a>
+<h2>✍️ Questions ouvertes</h2>
+<a class="card" href="democratie-athenes-questions-ouvertes.html"><div><b>La démocratie à Athènes : questions ouvertes</b><span>11 questions à répondre par écrit, vérifiées avec ton parent</span></div><em>Ouvrir ›</em></a>
+<h2 data-parent>👪 Espace parent</h2>
+<a class="card" data-parent href="democratie-athenes-parent.html"><div><b>La démocratie à Athènes : espace parent</b><span>Corrigé complet, réponses modèles, révision accompagnée</span></div><em>Ouvrir ›</em></a>
 <a class="card" href="../../statistiques.html" style="margin-top:22px"><div><b>📊 Mes statistiques</b><span>Scores, historique et erreurs à revoir</span></div><em>Voir ›</em></a>
 </main>
 </body>
